@@ -319,19 +319,17 @@ mod sve_retain;
 ///
 /// # Capacity and reallocation
 ///
-/// The capacity of a vector is the amount of space allocated for any future
-/// elements that will be added onto the vector. This is not to be confused with
-/// the *length* of a vector, which specifies the number of actual elements
-/// within the vector. If a vector's length exceeds its capacity, its capacity
-/// will automatically be increased, but its elements will have to be
-/// reallocated.
+/// The capacity of a vector is the number of elements it can hold without
+/// reallocating. Its *length* is the number of elements it currently holds.
+/// When adding an element to a vector whose length equals its capacity, the
+/// vector must increase its capacity, which may require reallocating its
+/// storage.
 ///
-/// For example, a vector with capacity 10 and length 0 would be an empty vector
-/// with space for 10 more elements. Pushing 10 or fewer elements onto the
-/// vector will not change its capacity or cause reallocation to occur. However,
-/// if the vector's length is increased to 11, it will have to reallocate, which
-/// can be slow. For this reason, it is recommended to use [`Vec::with_capacity`]
-/// whenever possible to specify how big the vector is expected to get.
+/// For example, a vector with capacity 10 and length 0 is empty but can
+/// hold 10 elements without reallocating. Pushing 10 or fewer elements onto
+/// it will not change its capacity. Pushing an eleventh element will require
+/// growing the vector, which can be slow. Use [`Vec::with_capacity`] to
+/// reserve space up front when the expected length is known.
 ///
 /// # Guarantees
 ///
@@ -399,8 +397,10 @@ mod sve_retain;
 /// and no other size (such as, for example: a size rounded up to the nearest power of 2).
 /// The allocator will return an allocation that is at least as large as requested, but it may be larger.
 ///
-/// It is guaranteed that the [`Vec::capacity`] method returns a value that is at least the requested capacity
-/// and not more than the allocated capacity.
+/// The [`Vec::capacity`] method returns the number of elements the vector can
+/// hold without reallocating. This is at least the requested capacity. The
+/// allocator may provide more memory than requested; the vector's capacity
+/// does not necessarily include that extra memory.
 ///
 /// The method [`Vec::shrink_to_fit`] will attempt to discard excess capacity an allocator has given to a `Vec`.
 /// If <code>[len] == [capacity]</code>, then a `Vec<T>` can be converted
